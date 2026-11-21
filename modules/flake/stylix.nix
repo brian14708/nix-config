@@ -1,6 +1,11 @@
 { inputs, lib, ... }:
 let
   defaultScheme = lib.mkDefault "${inputs.base16-schemes}/base16/default-dark.yaml";
+  homeManagerStylix =
+    { lib, ... }:
+    {
+      stylix.targets.river.enable = lib.mkDefault false;
+    };
 in
 {
   flake-file.inputs = {
@@ -25,17 +30,21 @@ in
       stylix.base16Scheme = defaultScheme;
       stylix.targets.kmscon.enable = lib.mkDefault false;
       stylix.targets.regreet.enable = lib.mkDefault false;
+      home-manager.sharedModules = [ homeManagerStylix ];
     };
 
     homeManager.stylix = {
       imports = [ inputs.stylix.homeModules.stylix ];
       stylix.enableReleaseChecks = lib.mkDefault false;
+      stylix.targets.river.enable = lib.mkDefault false;
     };
 
     darwin.stylix = {
       imports = [ inputs.stylix.darwinModules.stylix ];
       stylix.enable = true;
+      stylix.enableReleaseChecks = lib.mkDefault false;
       stylix.base16Scheme = defaultScheme;
+      home-manager.sharedModules = [ homeManagerStylix ];
     };
   };
 }

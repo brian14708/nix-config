@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "rime-ice";
-  version = "nightly-unstable-2026-11-11";
+  version = "nightly-unstable-2026-12-23";
 
   src = fetchFromGitHub {
     owner = "iDvel";
     repo = "rime-ice";
-    rev = "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6";
-    hash = "sha256-laZ7u29e+F+2slf5td+rKbJuoFHCxUI928nJ+JimVNs=";
+    rev = "1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9";
+    hash = "sha256-JUNXD7Ln8ul8GjBjWc61DzkgSxX682Fd5am8Yr4yD/0=";
   };
 
   installPhase = ''

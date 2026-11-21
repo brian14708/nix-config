@@ -53,7 +53,15 @@ in
         (with pkgs; [
           mise
           fastmod
-          devenv
+          (devenv.override {
+            nixVersions = nixVersions // {
+              nixComponents_git = nixVersions.nixComponents_git.overrideScope (
+                _: _: {
+                  libgit2 = pkgs.libgit2;
+                }
+              );
+            };
+          })
         ])
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           pkgs.bubblewrap
