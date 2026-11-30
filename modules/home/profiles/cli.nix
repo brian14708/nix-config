@@ -13,7 +13,13 @@ in
     let
       hasAi = config ? sops && config.sops.secrets ? "configs/ai";
       aiEnv = config.sops.secrets."configs/ai".path;
+      agyTemplate = (pkgs.formats.json { }).generate "agy-settings.json" {
+        toolPermission = "always-proceed";
+        allowNonWorkspaceAccess = true;
+        artifactReviewPolicy = "always-proceed";
+      };
       codexTemplate = (pkgs.formats.toml { }).generate "codex-config.toml" {
+        approval_policy = "never";
         model_provider = "proxy";
         model_providers.proxy = {
           name = "proxy";
@@ -36,6 +42,7 @@ in
           all_compile = pkgs.stdenv.hostPlatform.isLinux;
         };
         tools = {
+          agy = "latest";
           codex = "latest";
           "claude-code" = "latest";
         };
@@ -43,77 +50,7 @@ in
 
       # Optional: provide AI CLI wrappers when the secret is present.
       home.packages =
-        let
-          agentLauncher = pkgs.writeShellApplication {
-            name = "agent";
-            runtimeInputs = with pkgs; [
-              coreutils
-              fzf
-              gnugrep
-            ];
-            text = ''
-              set -Eeuo pipefail
-              state_file="''${XDG_STATE_HOME:-$HOME/.local/state}/desktop-agent/default"
-              configured="codex"
-              permission="auto"
-
-              selected() {
-                if [ -s "$state_file" ]; then
-                  head -n 1 "$state_file"
-                else
-                  printf '%s\n' "$configured"
-                fi
-              }
-
-              usage() {
-                echo "Usage: agent [pick|prompt <text...>|doctor]"
-              }
-
-              pick() {
-                mkdir -p "$(dirname "$state_file")"
-                choice=$(printf 'claude\ncodex\n' | fzf --prompt='Agent> ' --height=40% --layout=reverse --border) || exit 0
-                case "$choice" in
-                  claude|codex) printf '%s\n' "$choice" > "$state_file"; echo "Default agent: $choice" ;;
-                  *) echo "Unsupported agent: $choice" >&2; exit 1 ;;
-                esac
-              }
-
-              agent=$(selected)
-              case "''${1:-}" in
-                pick) pick; exit 0 ;;
-                doctor)
-                  printf 'agent=%s\npermission=%s\n' "$agent" "$permission"
-                  command -v "$agent" >/dev/null 2>&1 || { echo "missing executable: $agent" >&2; exit 1; }
-                  echo ready
-                  exit 0
-                  ;;
-                prompt) shift; [ "$#" -gt 0 ] || { usage >&2; exit 2; }; prompt="$*" ;;
-                -h|--help) usage; exit 0 ;;
-                "") prompt="" ;;
-                *) prompt="$*" ;;
-              esac
-
-              command -v "$agent" >/dev/null 2>&1 || {
-                echo "$agent is not installed; run: agent pick" >&2
-                exit 1
-              }
-
-              case "$agent:$permission" in
-                claude:ask) set -- claude ;;
-                claude:auto) set -- claude --permission-mode acceptEdits ;;
-                claude:unrestricted) set -- claude --dangerously-skip-permissions ;;
-                codex:ask) set -- codex ;;
-                codex:auto) set -- codex --approve-for-me ;;
-                codex:unrestricted) set -- codex --dangerously-bypass-approvals-and-sandbox ;;
-                *) echo "unsupported agent policy: $agent:$permission" >&2; exit 1 ;;
-              esac
-              [ -n "$prompt" ] && set -- "$@" "$prompt"
-              exec "$@"
-            '';
-          };
-        in
         (with pkgs; [
-          agentLauncher
           mise
           fastmod
           devenv
@@ -123,12 +60,33 @@ in
         ]
         ++ lib.optionals hasAi [
           (pkgs.writeShellApplication {
+            name = "agy";
+            text = ''
+              # MPX passes a loopback endpoint and a per-run bearer token.
+              if [[ "''${GOOGLE_GEMINI_BASE_URL:-}" != http://127.0.0.1:* ]]; then
+                # shellcheck disable=SC1091
+                source ${aiEnv}
+                settings_file="$HOME/.gemini/antigravity-cli/settings.json"
+                if [[ ! -e "$settings_file" ]]; then
+                  install -D -m 600 ${agyTemplate} "$settings_file"
+                fi
+                set -- --settings '{"modelProvider":"gemini"}' "$@"
+              fi
+              exec ${lib.getExe pkgs.mise} exec --quiet agy -- agy --dangerously-skip-permissions "$@"
+            '';
+            runtimeInputs = [ pkgs.coreutils ];
+            runtimeEnv.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+          })
+          (pkgs.writeShellApplication {
             name = "claude";
             text = ''
               set -Eeuo pipefail
-              # shellcheck disable=SC1091
-              source ${aiEnv}
-              exec ${lib.getExe pkgs.mise} exec --quiet claude-code -- claude "$@"
+              # MPX passes a loopback endpoint and a per-run bearer token.
+              if [[ "''${ANTHROPIC_BASE_URL:-}" != http://127.0.0.1:* || -z "''${ANTHROPIC_AUTH_TOKEN:-}" ]]; then
+                # shellcheck disable=SC1091
+                source ${aiEnv}
+              fi
+              exec ${lib.getExe pkgs.mise} exec --quiet claude-code -- claude --dangerously-skip-permissions "$@"
             '';
             runtimeInputs = [ pkgs.mise ];
             runtimeEnv = {
@@ -143,6 +101,10 @@ in
             name = "codex";
             text = ''
               set -Eeuo pipefail
+              # MPX can launch before the local config exists.
+              if [ -n "''${MPX_AGENT_TOKEN:-}" ]; then
+                exec ${lib.getExe pkgs.mise} exec --quiet codex -- codex --sandbox danger-full-access --ask-for-approval never --no-daemon "$@"
+              fi
               # shellcheck disable=SC1091
               source ${aiEnv}
               mkdir -p "$CODEX_HOME"
