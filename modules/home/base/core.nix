@@ -46,6 +46,11 @@ in
             Compression = true;
             AddKeysToAgent = "yes";
           };
+          settings."Match user brian" = {
+            ControlMaster = "auto";
+            ControlPath = "~/.ssh/cm-%C";
+            ControlPersist = "10m";
+          };
           extraConfig = ''
             ObscureKeystrokeTiming no
             StrictHostKeyChecking accept-new

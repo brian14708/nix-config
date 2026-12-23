@@ -56,7 +56,11 @@ in
         isNormalUser = true;
         description = "SSH jump account";
         hashedPassword = "!";
-        openssh.authorizedKeys.keys = owner.ssh;
+        openssh.authorizedKeys.keys = with owner.sshDevices; [
+          iPad
+          iPhone
+          rootshell
+        ];
       };
 
       services = {
@@ -65,12 +69,15 @@ in
             22
             42222
           ];
+          # Both ports share sshd's pool of unauthenticated connections.
+          settings.PerSourceMaxStartups = 6;
           extraConfig = ''
             Match LocalPort 22
               AllowUsers ops
 
             Match LocalPort 42222
               AllowUsers jump
+              AuthorizedKeysFile /etc/ssh/authorized_keys.d/%u
               AllowAgentForwarding no
               AllowStreamLocalForwarding no
               AllowTcpForwarding local

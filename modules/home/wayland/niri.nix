@@ -41,11 +41,6 @@ in
               (lib.getExe pkgs.ghostty)
               "--gtk-single-instance=true"
             ];
-            "Mod+Ctrl+Return".spawn = [
-              (lib.getExe pkgs.ghostty)
-              "-e"
-              (lib.getExe config.programs.herdr.package)
-            ];
             "Mod+x".spawn = [
               (lib.getExe' pkgs.systemd "loginctl")
               "lock-session"

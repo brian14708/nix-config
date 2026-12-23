@@ -11,7 +11,10 @@ in
       ...
     }:
     {
-      imports = [ hm.sops ];
+      imports = with hm; [
+        sops
+        rex
+      ];
 
       home.packages = [ pkgs.rclone ];
 
