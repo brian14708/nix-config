@@ -8,6 +8,7 @@ in
     {
       imports = with homeManager; [
         cli
+        rex
         sops
       ];
       sops.secrets."hosts/macbookpro/ssh" = {
