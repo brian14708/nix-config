@@ -8,7 +8,7 @@
       media
       chromium
       cli
-      catppuccin
+      theme
     ];
   };
 }
