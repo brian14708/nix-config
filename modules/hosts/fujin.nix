@@ -9,7 +9,7 @@ in
       imports = with homeManager; [
         workstation-linux
         cli
-        catppuccin
+        theme
         gpg
       ];
       home = {

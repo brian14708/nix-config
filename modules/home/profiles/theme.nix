@@ -1,7 +1,8 @@
 { inputs, self, ... }:
 {
-  flake.modules.homeManager.catppuccin =
+  flake.modules.homeManager.theme =
     {
+      config,
       pkgs,
       lib,
       ...
@@ -11,10 +12,8 @@
         url = "https://raw.githubusercontent.com/D3Ext/aesthetic-wallpapers/main/images/astronaut.jpg";
         hash = "sha256-32KrCjEoLigs8nPFE6M8lLwUbjOdg2LwMAQtX3mYmSo=";
       };
-      flavor = "mocha";
       codeFont = "Maple Mono NF CN";
-      accent = "blue";
-      accentVariant = if flavor == "latte" then "light" else "dark";
+      colors = config.lib.stylix.colors.withHashtag;
     in
     {
       home.pointerCursor.enable = true;
@@ -23,7 +22,7 @@
         enable = true;
         enableReleaseChecks = lib.mkDefault false;
         polarity = "dark";
-        base16Scheme = "${inputs.base16-schemes}/base16/catppuccin-${flavor}.yaml";
+        base16Scheme = "${inputs.base16-schemes}/base16/github-dark.yaml";
         fonts = {
           serif = {
             name = "serif";
@@ -41,13 +40,13 @@
         };
         opacity.terminal = 0.9;
         cursor = {
-          name = "catppuccin-${flavor}-${accentVariant}-cursors";
-          package = pkgs.catppuccin-cursors.${flavor + lib.toSentenceCase accentVariant};
+          name = "Adwaita";
+          package = pkgs.adwaita-icon-theme;
           size = 24;
         };
         targets = {
           waybar.enable = false;
-          fcitx5.enable = false;
+          fcitx5.enable = true;
           vscode.enable = false;
           # Pinned Stylix still uses the deprecated programs.rofi.font option.
           rofi.enable = false;
@@ -89,20 +88,6 @@
       my.desktop.wallpaper = wallpaper;
 
       programs = {
-        chromium.extensions = [
-          # Catppuccin Chrome Theme
-          {
-            id =
-              {
-                latte = "jhjnalhegpceacdhbplhnakmkdliaddd";
-                frappe = "olhelnoplefjdmncknfphenjclimckaf";
-                macchiato = "cmpdlhmnmjhihmcfnigoememnffkimlk";
-                mocha = "bkkmolkhemgaeaeggcmfbghljjjoofoh";
-              }
-              .${flavor};
-          }
-        ];
-
         ghostty.settings = {
           "font-family" = lib.mkForce [ codeFont ];
         };
@@ -185,12 +170,12 @@
 
             #waybar {
               background: transparent;
-              color: #9399b2;
+              color: ${colors.base05};
             }
 
             #workspaces button {
               padding: 0 5px;
-              color: #585b70;
+              color: ${colors.base03};
               border: none;
               border-radius: 0;
               background: transparent;
@@ -199,15 +184,15 @@
             }
 
             #workspaces button.active {
-              color: #9399b2;
+              color: ${colors.base05};
             }
 
             #workspaces button.urgent {
-              color: #f38ba8;
+              color: ${colors.base08};
             }
 
             #workspaces button:hover {
-              color: #74c7ec;
+              color: ${colors.base0D};
             }
 
             #clock,
@@ -239,8 +224,6 @@
 
       my.neovim.package = self.packages.${pkgs.stdenv.hostPlatform.system}.nvim.override {
         extraLuaConfig = ''
-          vim.g.nvim_theme = "catppuccin"
-          vim.g.catppuccin_flavor = "${flavor}"
           vim.g.neovide_opacity = 0.8
           vim.g.neovide_normal_opacity = 0.8
           vim.g.neovide_padding_top = 4
@@ -249,11 +232,6 @@
           vim.g.neovide_padding_left = 4
 
         '';
-      };
-
-      i18n.inputMethod.fcitx5 = {
-        addons = [ pkgs.catppuccin-fcitx5 ];
-        settings.addons.classicui.globalSection.Theme = "catppuccin-${flavor}-${accent}";
       };
     };
 }
