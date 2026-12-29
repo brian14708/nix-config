@@ -12,6 +12,7 @@ in
     }:
     let
       inherit (config) owner;
+      inherit (config.services) coturn;
     in
     {
       imports = [
@@ -32,6 +33,10 @@ in
         gnupg.sshKeyPaths = [ ];
         secrets = {
           cloudflare-tunnel.restartUnits = [ "cloudflared-tunnel.service" ];
+          coturn-auth-secret = {
+            owner = "turnserver";
+            restartUnits = [ "coturn.service" ];
+          };
         };
       };
 
@@ -40,9 +45,17 @@ in
         firewall.allowedTCPPorts = [
           42222
           47321
+          coturn.listening-port
         ];
         firewall.allowedUDPPorts = [
           47320
+          coturn.listening-port
+        ];
+        firewall.allowedUDPPortRanges = [
+          {
+            from = coturn.min-port;
+            to = coturn.max-port;
+          }
         ];
       };
       system.stateVersion = "24.11";
@@ -132,6 +145,36 @@ in
               ];
             };
           };
+        };
+
+        coturn = {
+          enable = true;
+          listening-port = 47322;
+          use-auth-secret = true;
+          static-auth-secret-file = config.sops.secrets.coturn-auth-secret.path;
+          realm = "jump.014708.xyz";
+          no-tls = true;
+          no-tcp-relay = true;
+          min-port = 62000;
+          max-port = 62127;
+          extraConfig = ''
+            external-ip=jump.014708.xyz
+            fingerprint
+            denied-peer-ip=0.0.0.0-0.255.255.255
+            denied-peer-ip=10.0.0.0-10.255.255.255
+            denied-peer-ip=100.64.0.0-100.127.255.255
+            denied-peer-ip=169.254.0.0-169.254.255.255
+            denied-peer-ip=172.16.0.0-172.31.255.255
+            denied-peer-ip=192.168.0.0-192.168.255.255
+            denied-peer-ip=127.0.0.0-127.255.255.255
+            denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+            denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+            denied-peer-ip=::1-::1
+            no-multicast-peers
+            total-quota=64
+            max-bps=2000000
+            bps-capacity=10000000
+          '';
         };
 
         cloudflared.enable = true;
