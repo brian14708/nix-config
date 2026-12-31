@@ -1,4 +1,8 @@
 { inputs, lib, ... }:
+let
+  # Keep manifests independent of unrelated changes to the flake source.
+  workstationSopsFile = ../../secrets/workstation.yaml;
+in
 {
   flake-file.inputs.sops-nix = {
     url = "github:Mic92/sops-nix";
@@ -14,7 +18,7 @@
           age.sshKeyPaths = [ ];
           age.keyFile = "/var/lib/sops-nix/keys.txt";
           gnupg.sshKeyPaths = [ ];
-          defaultSopsFile = inputs.self + /secrets/workstation.yaml;
+          defaultSopsFile = workstationSopsFile;
 
           secrets = {
             # Shared config secrets (migrated from nix.orig/*/secrets.yaml).
@@ -44,7 +48,7 @@
           age.sshKeyPaths = [ ];
           age.keyFile = "/var/lib/sops-nix/keys.txt";
           gnupg.sshKeyPaths = [ ];
-          defaultSopsFile = inputs.self + /secrets/workstation.yaml;
+          defaultSopsFile = workstationSopsFile;
 
           secrets = {
             "configs/aws-credentials" = {
@@ -64,7 +68,7 @@
           age.sshKeyPaths = [ ];
           age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
           gnupg.sshKeyPaths = [ ];
-          defaultSopsFile = inputs.self + /secrets/workstation.yaml;
+          defaultSopsFile = workstationSopsFile;
           secrets = {
             "configs/aws-credentials" = {
               path = "${config.home.homeDirectory}/.aws/credentials";

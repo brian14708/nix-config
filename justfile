@@ -12,10 +12,8 @@ lab:
     #!/usr/bin/env bash
     set -euo pipefail
     cd infra/lab
-    if [ ! -d .terraform ]; then
-        SOPS_GPG_EXEC=/dev/null sops exec-env ./env.secrets.yaml 'tofu init'
-    fi
-    SOPS_GPG_EXEC=/dev/null sops exec-env ./env.secrets.yaml 'tofu apply'
+    SOPS_GPG_EXEC=/dev/null sops exec-env ./env.secrets.yaml \
+        'tofu init -input=false -lockfile=readonly && tofu apply'
 
 image-lab-aliyun:
     nix build .#nixosConfigurations.lab-aliyun.config.system.build.qcow2

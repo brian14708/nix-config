@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ lib, ... }:
 let
   # Homebrew Mirror
   homebrew_mirror_env = {
@@ -63,7 +63,7 @@ let
   withWorkstationSops =
     config: options: body:
     lib.optionalAttrs (options ? sops) (
-      lib.mkIf (config.sops.defaultSopsFile == inputs.self + /secrets/workstation.yaml) body
+      lib.mkIf (toString config.sops.defaultSopsFile == toString ../../secrets/workstation.yaml) body
     );
 in
 {
@@ -159,7 +159,9 @@ in
                 content = containersRegistryConfig prefix;
               };
 
-              environment.etc."containers/registries.conf".source = lib.mkForce config.sops.templates."containers-registries.conf".path;
+              environment.etc."containers/registries.conf".source =
+                lib.mkForce
+                  config.sops.templates."containers-registries.conf".path;
             })
 
             (lib.mkIf k3sEnabled {

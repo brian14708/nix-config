@@ -315,13 +315,21 @@ require("lazy").setup({
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend("force", capabilities, require("blink.cmp").get_lsp_capabilities())
 
+      local function lsp_command(package, executable, ...)
+        local command = { executable }
+        if vim.fn.executable(executable) == 0 then
+          command = { "nix", "shell", "nixpkgs#" .. package, "--command", executable }
+        end
+        return vim.list_extend(command, { ... })
+      end
+
       local servers = {
         gopls = {
-          cmd = { "nix", "run", "nixpkgs#gopls" },
+          cmd = lsp_command("gopls", "gopls"),
           settings = { gopls = { gofumpt = true, staticcheck = true } },
         },
         basedpyright = {
-          cmd = { "nix", "shell", "nixpkgs#basedpyright", "--command", "basedpyright-langserver", "--stdio" },
+          cmd = lsp_command("basedpyright", "basedpyright-langserver", "--stdio"),
           settings = {
             basedpyright = {
               analysis = { diagnosticMode = "openFilesOnly", typeCheckingMode = "standard" },
@@ -329,29 +337,22 @@ require("lazy").setup({
           },
         },
         rust_analyzer = {
-          cmd = { "nix", "shell", "nixpkgs#rust-analyzer", "--command", "rust-analyzer" },
+          cmd = lsp_command("rust-analyzer", "rust-analyzer"),
           cmd_env = {
             CARGO_TARGET_DIR = "target/analyzer",
           },
         },
-        zls = { cmd = { "nix", "run", "nixpkgs#zls" } },
-        elixirls = { cmd = { "nix", "run", "nixpkgs#elixir-ls" } },
-        ts_ls = { cmd = { "nix", "run", "nixpkgs#typescript-language-server", "--", "--stdio" } },
-        svelte = { cmd = { "nix", "run", "nixpkgs#svelte-language-server", "--", "--stdio" } },
-        nil_ls = { cmd = { "nix", "run", "nixpkgs#nil" } },
-        yamlls = { cmd = { "nix", "run", "nixpkgs#yaml-language-server", "--", "--stdio" } },
+        zls = { cmd = lsp_command("zls", "zls") },
+        elixirls = { cmd = lsp_command("elixir-ls", "elixir-ls") },
+        ts_ls = { cmd = lsp_command("typescript-language-server", "typescript-language-server", "--stdio") },
+        svelte = { cmd = lsp_command("svelte-language-server", "svelteserver", "--stdio") },
+        nil_ls = { cmd = lsp_command("nil", "nil") },
+        yamlls = { cmd = lsp_command("yaml-language-server", "yaml-language-server", "--stdio") },
         jsonls = {
-          cmd = {
-            "nix",
-            "shell",
-            "nixpkgs#vscode-langservers-extracted",
-            "--command",
-            "vscode-json-language-server",
-            "--stdio",
-          },
+          cmd = lsp_command("vscode-langservers-extracted", "vscode-json-language-server", "--stdio"),
         },
         lua_ls = {
-          cmd = { "nix", "run", "nixpkgs#lua-language-server" },
+          cmd = lsp_command("lua-language-server", "lua-language-server"),
           settings = {
             Lua = {
               runtime = { version = "LuaJIT" },

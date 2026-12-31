@@ -167,23 +167,6 @@ in
         };
         eza.enable = true;
         ripgrep.enable = true;
-        herdr = {
-          enable = true;
-          settings = {
-            terminal.shell_mode = "login";
-            update.version_check = false;
-            ui = {
-              agent_panel_sort = "priority";
-              status_indicators = "symbols";
-              hide_tab_bar_when_single_tab = true;
-              tab_bar_position = "bottom";
-              show_agent_labels_on_pane_borders = true;
-              sound.enabled = false;
-              toast.delivery = "terminal";
-            };
-            onboarding = false;
-          };
-        };
         zellij = {
           enable = false;
           settings = {

@@ -27,7 +27,7 @@ in
       # does NOT import the shared `sops` module, which would grant it the
       # secrets/workstation.yaml secrets as well.
       sops = {
-        defaultSopsFile = inputs.self + /secrets/lab.yaml;
+        defaultSopsFile = ../../secrets/lab.yaml;
         age.keyFile = null;
         age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
         gnupg.sshKeyPaths = [ ];

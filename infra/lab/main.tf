@@ -40,6 +40,8 @@ resource "cloudflare_dns_record" "jump" {
   type    = "A"
   ttl     = 300
   proxied = false
+
+  depends_on = [alicloud_eip_association.watchtower]
 }
 
 resource "tailscale_tailnet_key" "lab" {
@@ -80,6 +82,18 @@ resource "alicloud_eip_address" "watchtower" {
   bandwidth            = "200"
   payment_type         = "PayAsYouGo"
   internet_charge_type = "PayByTraffic"
+  deletion_protection  = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "alicloud_eip_association" "watchtower" {
+  provider      = alicloud.cn
+  allocation_id = alicloud_eip_address.watchtower.id
+  instance_id   = alicloud_instance.watchtower.id
+  instance_type = "EcsInstance"
 }
 
 resource "alicloud_ecs_network_interface" "watchtower" {

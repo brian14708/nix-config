@@ -22,6 +22,7 @@ toplevel@{ config, lib, ... }:
         );
 
         nvim = config.packages.nvim;
+        shell = config.packages.shell;
       };
     };
 }

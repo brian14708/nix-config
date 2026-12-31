@@ -39,7 +39,7 @@
                 numpy
               ]);
             postShellHook = ''
-              PYTHONPATH=$PWD/$venvDir/${pkgs.python3.sitePackages}:$PYTHONPATH
+              export PYTHONPATH="$PWD/$venvDir/${pkgs.python3.sitePackages}''${PYTHONPATH:+:$PYTHONPATH}"
             '';
           };
         };

@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   flake.modules.homeManager.emacs =
     { pkgs, ... }:
@@ -13,7 +12,7 @@
         socketActivation.enable = true;
       };
 
-      xdg.configFile."emacs/init.el".source = inputs.self + /configs/emacs/init.el;
-      xdg.configFile."emacs/early-init.el".source = inputs.self + /configs/emacs/early-init.el;
+      xdg.configFile."emacs/init.el".source = ../../../configs/emacs/init.el;
+      xdg.configFile."emacs/early-init.el".source = ../../../configs/emacs/early-init.el;
     };
 }

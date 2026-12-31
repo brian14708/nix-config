@@ -6,7 +6,6 @@
         enable = true;
         commandLineArgs = [
           "--enable-wayland-ime"
-          "--ignore-gpu-blocklist"
           "--enable-gpu-rasterization"
           "--enable-oop-rasterization"
           "--enable-zero-copy"

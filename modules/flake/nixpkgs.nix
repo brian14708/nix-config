@@ -19,6 +19,15 @@ let
   };
 in
 {
+  perSystem =
+    { system, ... }:
+    {
+      _module.args.pkgs = import inputs.nixpkgs {
+        inherit system;
+        inherit (systemBase.nixpkgs) overlays;
+      };
+    };
+
   flake = {
     modules = {
       # Keep pkgs consistent across NixOS and nix-darwin hosts.

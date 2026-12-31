@@ -38,7 +38,14 @@
           ...
         }:
         let
-          rustToolchain = p: p.rust-bin.stable.latest.default;
+          rustToolchain =
+            p:
+            p.rust-bin.stable.latest.minimal.override {
+              extensions = [
+                "clippy"
+                "rustfmt"
+              ];
+            };
           craneLib =
             ((crane.mkLib pkgs).overrideScope (
               _final: _prev: {

@@ -71,22 +71,25 @@
           enable = true;
           settings = {
             general = {
-              before_sleep_cmd = "${lib.getExe' pkgs.systemd "loginctl"} lock-session";
               after_sleep_cmd = resumeCommand;
+            }
+            // lib.optionalAttrs config.programs.hyprlock.enable {
+              before_sleep_cmd = "${lib.getExe' pkgs.systemd "loginctl"} lock-session";
               lock_cmd = "${lib.getExe' pkgs.procps "pidof"} hyprlock || ${lib.getExe config.programs.hyprlock.package}";
             };
 
-            listener = [
-              {
+            listener =
+              lib.optional config.programs.hyprlock.enable {
                 timeout = 120;
                 on-timeout = lib.getExe config.programs.hyprlock.package;
               }
-              {
-                timeout = 180;
-                on-timeout = timeoutCommand;
-                on-resume = resumeCommand;
-              }
-            ];
+              ++ [
+                {
+                  timeout = 180;
+                  on-timeout = timeoutCommand;
+                  on-resume = resumeCommand;
+                }
+              ];
           };
         };
       };
